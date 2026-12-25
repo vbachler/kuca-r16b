@@ -38,6 +38,8 @@ function project21(dt){
 }
 let atticRoute=false,level20=0,trip=0,progress20=0
 function levelTo(k){
+ document.querySelector('footer').classList.remove('compact')
+
  level20=k;$('upper').hidden=k!==1;$('loft').hidden=k!==2;$('toAttic').hidden=!k;$('stairs').hidden=k===2
  $('attic').classList.toggle('active',k===2);$('toAttic').textContent=trip?'Ⅱ Stani':k===2?'↓ Na kat':'↑ Na tavan';$('lower').hidden=!!k;$('up').classList.toggle('active',k===1);$('down').classList.toggle('active',!k)
  $('stairs').textContent=trip?'Ⅱ Stani':k?'↓ Siđi':'↑ Popni se'
@@ -93,12 +95,14 @@ function climb20(dt){
  if((trip>0&&u===1)||(trip<0&&u===0))stop()
 }
 let last=0
+const bounceB=new T.DirectionalLight(0xfff2db,0)
+bounceB.position.set(13,5,3);scene.add(bounceB)
 function frame(t){let dt=Math.min(.09,(t-last)/1000);last=t
 project21(dt);if(closed19!==goal19)shift19(goal19>closed19?Math.min(goal19,closed19+dt*.65):Math.max(goal19,closed19-dt*.65))
 let v=dt*(keys.shift?4.5:1.55),f=(!!(keys.w||keys.arrowup)-!!(keys.s||keys.arrowdown))*v,h=(!!(keys.d||keys.arrowright)-!!(keys.a||keys.arrowleft))*v,u=(!!keys.e-!!keys.q)*v
 if(trip)climb20(dt);if(walk){pos.z+=dt*.94;dirty=true;if(pos.z>=4.07)stop()}
 if(f||h||u){stop();pos.x+=Math.sin(yaw)*f-Math.cos(yaw)*h;pos.z+=Math.cos(yaw)*f+Math.sin(yaw)*h;offset+=u;pos.y=T.MathUtils.lerp(pos.y,floor(pos.x,pos.z)+1.58+offset,1-Math.exp(-dt*12));dirty=true}
-if(dirty){mirrors.visible=pos.y>3.9&&pos.y<6.56&&pos.x<4.8&&pos.z>-3.2&&pos.z<0;camera.rotation.set(pitch,Math.PI+yaw,0,'YXZ');let a=(225.79-yaw*180/Math.PI)%360;a=(a+360)%360;$('az').textContent=['S','SI','I','JI','J','JZ','Z','SZ'][Math.round(a/45)%8]+' '+Math.round(a)%360+'°';r.render(scene,camera);dirty=false}
+if(dirty){mirrors.visible=pos.y>3.9&&pos.y<6.56&&pos.x<4.8&&pos.z>-3.2&&pos.z<0;camera.rotation.set(pitch,Math.PI+yaw,0,'YXZ');let a=(225.79-yaw*180/Math.PI)%360;a=(a+360)%360;$('az').textContent=['S','SI','I','JI','J','JZ','Z','SZ'][Math.round(a/45)%8]+' '+Math.round(a)%360+'°';bounceB.intensity=T.MathUtils.smoothstep(pos.x,10.5,14)*1.65;r.render(scene,camera);dirty=false}
 requestAnimationFrame(frame)}
 onresize=()=>{size();dirty=true}
 const facades=new Set(),pal={Zob:0xccab83,Glina:0xab725b,Oker:0xb9915f}
@@ -177,6 +181,7 @@ $('place').onclick=()=>{
  $('album').close();stop();set19(albumData[slide][1]==='Zatvoreno'?1:0);shift19(goal19)
  setScreen22(albumData[slide][2]);const [[x,y,z],[a,b,c]]=albumData[slide][4]
  levelTo(slide<12?0:z>5?2:z>3?1:0);pos.set(x,1.135+z,-y);yaw=Math.atan2(a-x,y-b);pitch=Math.atan2(c-z,Math.hypot(a-x,y-b))
+ if(slide<8)document.querySelector('footer').classList.add('compact')
  offset=pos.y-floor(x,-y)-1.58;dirty=true
 }
 
@@ -196,3 +201,4 @@ function goB(id){
 }
 $('frontB').onclick=()=>goB('Aris')
 $('gardenB').onclick=()=>goB('Bilje')
+$('moreB').onclick=()=>document.querySelector('footer').classList.toggle('compact')
